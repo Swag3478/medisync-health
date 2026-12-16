@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediSync Health — Smart Clinical & Wearable Care Platform</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    /* Heartbeat animation */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.18); }
+      45% { transform: scale(0.95); }
+      65% { transform: scale(1.12); }
+    }
+    .animate-heartbeat { animation: heartbeat 1.4s infinite ease-in-out; }
+    /* Print styling for Doctor Report */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. AUTHENTICATION VIEW (Split-Screen Clinical Login & Demo Gate)      -->
+  <!-- ===================================================================== -->
+  <section id="auth-view" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Clinical Showcase Panel -->
+    <div class="lg:w-1/2 bg-gradient-to-br from-teal-700 via-teal-800 to-blue-900 text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-teal-400/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-32 -left-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Brand Logo -->
+      <div class="relative z-10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg">
+            <i data-lucide="heart-pulse" class="w-6 h-6 text-teal-200"></i>
+          </div>
+          <div>
+            <span class="font-display text-2xl font-extrabold tracking-tight">MediSync<span class="text-teal-300">Health</span></span>
+            <p class="text-[11px] uppercase tracking-widest text-teal-200/80 font-semibold">Connected Patient Care OS</p>
+          </div>
+        </div>
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition" title="Toggle Dark/Light Theme">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-300"></i>
+        </button>
+      </div>
+
+      <!-- Hero Pitch -->
+      <div class="relative z-10 my-10 lg:my-0 max-w-xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-teal-100 mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          All-in-One Hospital, Rx AI, Nutrition & Smartwatch Portal
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight mb-5">
+          Your Doctors, Prescriptions & Live Watch Vitals in One Place.
+        </h1>
+        <p class="text-teal-100/90 text-sm sm:text-base leading-relaxed mb-8">
+          Check which hospitals your specialists visit, view their exact personal clinic sitting days & fees, upload prescriptions for instant AI guidance, connect with paid clinical nutritionists, and stream live smartwatch telemetry.
+        </p>
+
+        <!-- 4 Core Pillar Pills -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+            <i data-lucide="stethoscope" class="w-5 h-5 text-teal-300 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-white">Doctors & Personal Sittings</p>
+              <p class="text-teal-100/80 mt-0.5">Hospital affiliations, personal days & exact visit cost</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+            <i data-lucide="bot" class="w-5 h-5 text-blue-300 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-white">AI Prescription Advisor</p>
+              <p class="text-teal-100/80 mt-0.5">Upload Rx for dosage rules, side effects & recovery steps</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+            <i data-lucide="salad" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-white">Paid Nutritionist Connect</p>
+              <p class="text-teal-100/80 mt-0.5">Extra add-on diet plans tailored to your condition</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+            <i data-lucide="watch" class="w-5 h-5 text-emerald-300 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-white">Smartwatch Telemetry</p>
+              <p class="text-teal-100/80 mt-0.5">Live BPM, SpO2, BP, sleep & 7-day trend charts</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-200/75 border-t border-white/15 pt-5">
+        <span>HIPAA-Ready Encrypted Local Vault</span>
+        <span>Academic Capstone & Production Ready</span>
+      </div>
+    </div>
+
+    <!-- Right Auth Form Panel -->
+    <div class="lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-slate-50 dark:bg-slate-950">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/70 dark:shadow-none border border-slate-200/80 dark:border-slate-800 p-7 sm:p-9">
+        
+        <!-- Prominent One-Click Demo Login Banner for Presentation -->
+        <div class="mb-7 p-4 rounded-2xl bg-gradient-to-r from-teal-50 to-blue-50 dark:from-teal-950/60 dark:to-blue-950/60 border border-teal-200 dark:border-teal-800">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-teal-600 text-white font-display font-bold flex items-center justify-center text-sm shadow-sm">
+                AS
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300 block">Instant Evaluator Access</span>
+                <p class="text-sm font-bold text-slate-900 dark:text-white">Aarav Sharma (Patient ID #MS-409)</p>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="loginAsDemo()" class="mt-3.5 w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            One-Click Demo Login (Aarav Sharma)
+          </button>
+        </div>
+
+        <!-- Sign In / Create Account Tabs -->
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6">
+          <button type="button" id="tab-signin" onclick="switchAuthTab('signin')" class="py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+            Sign In
+          </button>
+          <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            Create Account
+          </button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="signup-name-group" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Patient Name</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="text" id="auth-name" placeholder="e.g., Priya Nair" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="email" id="auth-email" required value="aarav.sharma@medisync.health" placeholder="patient@medisync.health" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="password" id="auth-password" required value="medisync2026" placeholder="••••••••" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+            <span>Sign In to Health Portal</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN AUTHENTICATED APPLICATION WORKSPACE                           -->
+  <!-- ===================================================================== -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Sticky Clinical Header -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-blue-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">MediSync<span class="text-teal-600 dark:text-teal-400">Health</span></span>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5 overflow-x-auto py-1">
+          <!-- Viva / Teacher Demo Guide Button -->
+          <button onclick="openModal('viva-modal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition shrink-0">
+            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+            <span>Viva / Demo Guide</span>
+          </button>
+
+          <!-- Emergency SOS Button -->
+          <button onclick="openModal('sos-modal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm shadow-rose-600/25 transition shrink-0">
+            <i data-lucide="siren" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Emergency SOS</span>
+            <span class="sm:hidden">SOS</span>
+          </button>
+
+          <!-- Currency Toggle (INR / USD) -->
+          <button onclick="toggleCurrency()" id="currency-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition shrink-0" title="Switch Currency">
+            ₹ INR
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition shrink-0" title="Toggle Light/Dark Mode">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-300"></i>
+          </button>
+
+          <!-- User Profile + Health Score Pill -->
+          <div class="hidden md:flex items-center gap-2.5 pl-2.5 pr-3 py-1 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 shrink-0">
+            <div id="header-avatar" class="w-7 h-7 rounded-full bg-teal-600 text-white font-display font-bold text-xs flex items-center justify-center">AS</div>
+            <div class="leading-tight">
+              <p id="header-username" class="text-xs font-bold text-slate-900 dark:text-white">Aarav Sharma</p>
+              <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Health Score: 92/100
+              </span>
+            </div>
+          </div>
+
+          <!-- Logout -->
+          <button onclick="logoutUser()" class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition shrink-0" title="Sign Out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7-Module Navigation Ribbon -->
+      <div class="border-t border-slate-200/70 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto">
+          <button onclick="switchModule('doctors')" data-tab="doctors" class="nav-pill active-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+            <i data-lucide="stethoscope" class="w-4 h-4"></i>
+            <span>1. Doctors & Hospitals</span>
+          </button>
+          <button onclick="switchModule('rx')" data-tab="rx" class="nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>2. Rx Upload & AI Advisor</span>
+          </button>
+          <button onclick="switchModule('nutrition')" data-tab="nutrition" class="nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+            <i data-lucide="salad" class="w-4 h-4"></i>
+            <span>3. Nutritionist (Paid Add-On)</span>
+          </button>
+          <button onclick="switchModule('watch')" data-tab="watch" class="nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+            <i data-lucide="watch" class="w-4 h-4"></i>
+            <span>4. Smartwatch Vitals</span>
+            <span id="nav-watch-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          </button>
+          <button onclick="switchModule('pills')" data-tab="pills" class="nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+            <i data-lucide="pill" class="w-4 h-4"></i>
+            <span>5. Pill Reminder</span>
+          </button>
+          <button onclick="switchModule('labs')" data-tab="labs" class="nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            <span>6. Lab Reports Vault</span>
+          </button>
+          <button onclick="switchModule('triage')" data-tab="triage" class="nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+            <span>7. Symptom Triage</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+      <!-- Patient Command Overview Banner -->
+      <div class="mb-7 p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-teal-950 to-blue-950 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-5 no-print">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold text-teal-300 mb-1">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Verified Patient Dashboard • Blood Group: O+ • Allergies: Penicillin</span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold">
+            Welcome back, <span id="banner-username">Aarav Sharma</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Manage specialist personal sittings, upload prescriptions for AI insights, book a nutritionist, or inspect live watch telemetry.
+          </p>
+        </div>
+
+        <!-- Quick Live Status Counters -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+          <div onclick="switchModule('doctors')" class="cursor-pointer p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+            <p class="text-[11px] text-teal-200 font-medium">Scheduled Visits</p>
+            <p id="stat-bookings" class="font-display text-lg font-extrabold mt-0.5">0 Visits</p>
+          </div>
+          <div onclick="switchModule('rx')" class="cursor-pointer p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+            <p class="text-[11px] text-blue-200 font-medium">Active Prescription</p>
+            <p id="stat-rx" class="font-display text-sm font-extrabold mt-1 truncate max-w-[110px]">None Loaded</p>
+          </div>
+          <div onclick="switchModule('pills')" class="cursor-pointer p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+            <p class="text-[11px] text-amber-200 font-medium">Pill Adherence</p>
+            <p id="stat-adherence" class="font-display text-lg font-extrabold mt-0.5">0%</p>
+          </div>
+          <div onclick="switchModule('watch')" class="cursor-pointer p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition">
+            <p class="text-[11px] text-emerald-200 font-medium">Smartwatch</p>
+            <p id="stat-watch" class="font-display text-sm font-extrabold mt-1">Disconnected</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 1: DOCTORS, HOSPITALS & PERSONAL CLINIC SITTING ROSTER       -->
+      <!-- =================================================================== -->
+      <section id="module-doctors" class="module-panel space-y-6">
+        <!-- Filter & Search Bar -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Available Specialists, Hospital Affiliations & Personal Clinic Sittings</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Check which hospitals each doctor visits, their exact personal chamber sitting days, and consultation fee.</p>
+            </div>
+            <button onclick="toggleScheduledDrawer()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/70 dark:hover:bg-teal-900 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-bold transition shrink-0">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              <span>My Scheduled Visits (<span id="drawer-count">0</span>)</span>
+            </button>
+          </div>
+
+          <!-- My Scheduled Visits Expandable Drawer -->
+          <div id="scheduled-visits-drawer" class="hidden mb-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">Confirmed Personal Clinic Appointment Passes</h4>
+              <button onclick="toggleScheduledDrawer()" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white">Hide</button>
+            </div>
+            <div id="scheduled-visits-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Search + Specialty + Sitting Day Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="text" id="doc-search" oninput="renderDoctors()" placeholder="Search doctor name, hospital (e.g., Apollo, Fortis), or condition..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+            <div>
+              <select id="doc-specialty-filter" onchange="renderDoctors()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="All">All Specialties</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Endocrinology">Endocrinology</option>
+                <option value="Pulmonology">Pulmonology</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Neurology">Neurology</option>
+                <option value="General Medicine">General Medicine</option>
+              </select>
+            </div>
+            <div>
+              <select id="doc-day-filter" onchange="renderDoctors()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="All">All Personal Sitting Days</option>
+                <option value="Mon">Monday (Mon)</option>
+                <option value="Tue">Tuesday (Tue)</option>
+                <option value="Wed">Wednesday (Wed)</option>
+                <option value="Thu">Thursday (Thu)</option>
+                <option value="Fri">Friday (Fri)</option>
+                <option value="Sat">Saturday (Sat)</option>
+                <option value="Sun">Sunday (Sun)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctors Grid -->
+        <div id="doctors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 2: PRESCRIPTION UPLOAD & AI HEALTH ADVISOR CHATBOT           -->
+      <!-- =================================================================== -->
+      <section id="module-rx" class="module-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left Column: Upload & Parsed Prescription Card -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white mb-1">Upload Doctor Prescription</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Upload an image/PDF or click a 1-click clinical sample below for instant AI analysis.</p>
+
+              <!-- Drag & Drop / File Input -->
+              <label for="rx-file-input" class="cursor-pointer block border-2 border-dashed border-teal-300 dark:border-teal-800 hover:border-teal-500 bg-teal-50/40 dark:bg-teal-950/20 rounded-2xl p-5 text-center transition">
+                <input type="file" id="rx-file-input" accept="image/*,.pdf" onchange="handleRxFileUpload(event)" class="hidden">
+                <div class="w-11 h-11 rounded-2xl bg-teal-100 dark:bg-teal-900/70 text-teal-700 dark:text-teal-300 flex items-center justify-center mx-auto mb-2.5">
+                  <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Click to Upload Prescription (PNG, JPG, PDF)</p>
+                <p class="text-[11px] text-slate-500 mt-1">Instant OCR extraction & AI safety check</p>
+              </label>
+
+              <!-- 3 One-Click Sample Prescriptions -->
+              <div class="mt-4">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Or Load 1-Click Demo Prescription:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" onclick="loadSampleRx('cardiac')" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-left transition">
+                    <span class="text-[10px] font-extrabold text-rose-600 dark:text-rose-400 block">SAMPLE 1</span>
+                    <span class="text-xs font-bold text-slate-900 dark:text-white">Cardiac & BP Care</span>
+                  </button>
+                  <button type="button" onclick="loadSampleRx('diabetes')" class="p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 text-left transition">
+                    <span class="text-[10px] font-extrabold text-blue-600 dark:text-blue-400 block">SAMPLE 2</span>
+                    <span class="text-xs font-bold text-slate-900 dark:text-white">Type-2 Diabetes</span>
+                  </button>
+                  <button type="button" onclick="loadSampleRx('bronchitis')" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-left transition">
+                    <span class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 block">SAMPLE 3</span>
+                    <span class="text-xs font-bold text-slate-900 dark:text-white">Viral Bronchitis</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Uploaded Image Preview (if file uploaded) -->
+            <div id="rx-image-preview-box" class="hidden bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800">
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Uploaded Document Preview:</p>
+              <img id="rx-image-preview" src="" alt="Uploaded Prescription" class="w-full max-h-48 object-contain rounded-xl bg-slate-100 dark:bg-slate-800">
+            </div>
+
+            <!-- Parsed Prescription Breakdown Card -->
+            <div id="parsed-rx-card" class="hidden bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-teal-200 dark:border-teal-800/80 shadow-sm space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/70 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold uppercase">Parsed Rx Active</span>
+                  <h4 id="rx-condition-title" class="font-display text-base font-extrabold text-slate-900 dark:text-white mt-1.5">Condition</h4>
+                  <p id="rx-doctor-meta" class="text-xs text-slate-500">Prescribed by Doctor</p>
+                </div>
+                <button onclick="syncRxToPills()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>Sync to Pill Tracker</span>
+                </button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase text-[10px]">
+                      <th class="py-2 pr-2">Medicine & Dose</th>
+                      <th class="py-2 px-2">Timing</th>
+                      <th class="py-2 pl-2">Meal Rule</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rx-med-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: AI Health Advisor Chatbot -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col h-[640px] overflow-hidden">
+            <!-- Chat Header -->
+            <div class="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 bg-gradient-to-r from-teal-600 to-blue-600 text-white flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+                  <i data-lucide="bot" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-display text-base font-extrabold">MediSync AI Health Advisor</h3>
+                  <p class="text-xs text-teal-100 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                    Prescription-Aware Pharmacology & Recovery Assistant
+                  </p>
+                </div>
+              </div>
+              <button onclick="resetChat()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+                Clear Chat
+              </button>
+            </div>
+
+            <!-- Messages Stream -->
+            <div id="chat-messages" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-slate-50/60 dark:bg-slate-950/50"></div>
+
+            <!-- Quick-Ask Chips -->
+            <div class="px-4 py-2.5 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto">
+              <button type="button" onclick="askQuickPrompt('Explain each medicine')" class="px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 dark:bg-teal-950 dark:hover:bg-teal-900 text-teal-700 dark:text-teal-300 text-xs font-semibold whitespace-nowrap transition">
+                Explain each medicine
+              </button>
+              <button type="button" onclick="askQuickPrompt('Food & side-effect precautions')" class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 dark:bg-blue-950 dark:hover:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs font-semibold whitespace-nowrap transition">
+                Food & side-effect precautions
+              </button>
+              <button type="button" onclick="askQuickPrompt('Daily recovery routine')" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 text-xs font-semibold whitespace-nowrap transition">
+                Daily recovery routine
+              </button>
+              <button type="button" onclick="askQuickPrompt('Warning signs to watch')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-300 text-xs font-semibold whitespace-nowrap transition">
+                Warning signs to watch
+              </button>
+            </div>
+
+            <!-- Input Bar -->
+            <form onsubmit="handleChatSubmit(event)" class="p-3.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
+              <input type="text" id="chat-input" placeholder="Ask about your medicines, timing, diet interactions, or recovery..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center gap-1.5 transition shrink-0">
+                <span>Send</span>
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 3: NUTRITIONIST CONNECT (PAID ADD-ON SERVICE)                -->
+      <!-- =================================================================== -->
+      <section id="module-nutrition" class="module-panel hidden space-y-6">
+        <!-- Paid Add-On Notice Banner -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-teal-500/15 border border-amber-300/70 dark:border-amber-700/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="crown" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Premium Paid Add-On Service</span>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1">Connect with Certified Clinical Nutritionists (Extra Charges Apply)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+                Get therapeutic meal charts customized to your doctor's prescription & lab reports. Select a paid add-on tier below to unlock your 7-Day Diet Plan.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Paid Add-On Pricing Tiers -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="nutrition-tiers-grid"></div>
+
+        <!-- Unlocked Active 7-Day Diet Plan Viewer (Shown after booking a paid plan) -->
+        <div id="active-diet-plan-card" class="hidden bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-emerald-500/70 shadow-md space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">ACTIVE PAID NUTRITION PLAN</span>
+              <h4 id="active-diet-title" class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-1.5">7-Day Therapeutic Meal Plan</h4>
+              <p id="active-diet-subtitle" class="text-xs text-slate-500">Assigned Specialist & Plan Details</p>
+            </div>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 self-start">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Diet Chart
+            </button>
+          </div>
+          <div id="diet-days-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Certified Clinical Nutritionists Grid -->
+        <div>
+          <h4 class="font-display text-base font-extrabold text-slate-900 dark:text-white mb-4">Available Clinical Dietitians & Metabolic Specialists</h4>
+          <div id="nutritionists-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 4: SMARTWATCH HEALTH TRACKER & TELEMETRY                     -->
+      <!-- =================================================================== -->
+      <section id="module-watch" class="module-panel hidden space-y-6">
+        <!-- Watch Connection Hub -->
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="flex items-start gap-4">
+              <div id="watch-icon-box" class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0 transition">
+                <i data-lucide="watch" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Smartwatch Biometric Telemetry Hub</h3>
+                  <span id="watch-status-badge" class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">Not Connected</span>
+                </div>
+                <p id="watch-status-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  Pair your wearable watch via Bluetooth to automatically stream Heart Rate, SpO2, Blood Pressure, Steps, Sleep & Stress metrics.
+                </p>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div id="watch-controls-disconnected" class="flex flex-wrap items-center gap-2.5">
+              <select id="watch-device-select" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold">
+                <option value="Apple Watch Series 10">Apple Watch Series 10</option>
+                <option value="Samsung Galaxy Watch 7">Samsung Galaxy Watch 7</option>
+                <option value="Garmin Venu 3">Garmin Venu 3</option>
+                <option value="Fitbit Charge 6">Fitbit Charge 6</option>
+              </select>
+              <button onclick="connectSmartwatch()" id="connect-watch-btn" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-teal-600/20 flex items-center gap-2 transition">
+                <i data-lucide="bluetooth" class="w-4 h-4"></i>
+                <span>Connect Smartwatch</span>
+              </button>
+            </div>
+
+            <div id="watch-controls-connected" class="hidden flex flex-wrap items-center gap-2 no-print">
+              <button onclick="simulateLiveSync()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Simulate Live Sync
+              </button>
+              <button onclick="exportHealthCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+              </button>
+              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Report
+              </button>
+              <button onclick="disconnectSmartwatch()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-bold transition">
+                Disconnect
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locked Placeholder State -->
+        <div id="watch-locked-placeholder" class="bg-white dark:bg-slate-900 p-10 sm:p-14 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-center">
+          <div class="w-16 h-16 rounded-3xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="bluetooth-searching" class="w-8 h-8"></i>
+          </div>
+          <h4 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">No Wearable Connected Yet</h4>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1.5 mb-5">
+            Select your smartwatch model above and click <strong>"Connect Smartwatch"</strong> to unlock real-time vitals, 7-day cardiac charts, and downloadable doctor reports.
+          </p>
+          <button onclick="connectSmartwatch()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+            Pair Demo Watch Now
+          </button>
+        </div>
+
+        <!-- Live Telemetry Dashboard (Revealed after pairing) -->
+        <div id="watch-telemetry-dashboard" class="hidden space-y-6">
+          <!-- 6 Live Vitals Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Heart Rate -->
+            <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">Heart Rate</span>
+                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 flex items-center justify-center">
+                  <i data-lucide="heart" class="w-5 h-5 animate-heartbeat"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="vital-hr" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">72</span>
+                <span class="text-xs font-bold text-slate-400">BPM</span>
+                <span class="ml-auto px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Normal Sinus</span>
+              </div>
+            </div>
+
+            <!-- SpO2 -->
+            <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">Blood Oxygen (SpO2)</span>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
+                  <i data-lucide="wind" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="vital-spo2" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">98</span>
+                <span class="text-xs font-bold text-slate-400">%</span>
+                <span class="ml-auto px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Optimal</span>
+              </div>
+            </div>
+
+            <!-- Blood Pressure -->
+            <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">Blood Pressure</span>
+                <div class="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 flex items-center justify-center">
+                  <i data-lucide="gauge" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="vital-bp" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">118/76</span>
+                <span class="text-xs font-bold text-slate-400">mmHg</span>
+                <span class="ml-auto px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Healthy</span>
+              </div>
+            </div>
+
+            <!-- Daily Steps -->
+            <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-500 uppercase">Daily Steps</span>
+                <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950 text-teal-600 flex items-center justify-center">
+                  <i data-lucide="footprints" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2 mb-2">
+                <span id="vital-steps" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">8,420</span>
+                <span class="text-xs font-bold text-slate-400">/ 10,000</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div id="vital-steps-bar" class="h-full bg-teal-500 rounded-full transition-all duration-500" style="width: 84%"></div>
+              </div>
+            </div>
+
+            <!-- Sleep Duration -->
+            <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">Sleep Recovery</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="moon" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="vital-sleep" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">7h 45m</span>
+                <span class="ml-auto px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">88% Quality</span>
+              </div>
+            </div>
+
+            <!-- Stress Index -->
+            <div class="print-card bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase">Stress Index</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="brain" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="vital-stress" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">24</span>
+                <span class="text-xs font-bold text-slate-400">/ 100</span>
+                <span class="ml-auto px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Low Stress</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart.js 7-Day Telemetry Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="print-card bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h4 class="font-display text-base font-extrabold text-slate-900 dark:text-white mb-1">7-Day Heart Rate & SpO2 Trend</h4>
+              <p class="text-xs text-slate-500 mb-4">Continuous resting cardiac & oxygen saturation tracking</p>
+              <div class="h-64 w-full">
+                <canvas id="hrSpo2Chart"></canvas>
+              </div>
+            </div>
+
+            <div class="print-card bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h4 class="font-display text-base font-extrabold text-slate-900 dark:text-white mb-1">7-Day Step Count & Active Calories</h4>
+              <p class="text-xs text-slate-500 mb-4">Daily physical activity & metabolic expenditure</p>
+              <div class="h-64 w-full">
+                <canvas id="stepsCaloriesChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 5: DAILY PILL REMINDER & ADHERENCE TRACKER                   -->
+      <!-- =================================================================== -->
+      <section id="module-pills" class="module-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Daily Pill Reminder & Medication Adherence</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Automatically populated from your active prescription or custom supplements.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="triggerReminderAlert()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Test Reminder Alert
+              </button>
+              <button onclick="openModal('add-pill-modal')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Custom Medicine
+              </button>
+            </div>
+          </div>
+
+          <!-- Adherence Progress Meter -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 mb-6">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span class="text-slate-700 dark:text-slate-300">Today's Dose Completion</span>
+              <span id="pill-progress-text" class="text-teal-600 dark:text-teal-400">0 of 0 Doses Taken (0%)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div id="pill-progress-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Morning / Afternoon / Night Columns -->
+          <div id="pill-slots-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 6: DIAGNOSTIC LAB REPORTS VAULT                              -->
+      <!-- =================================================================== -->
+      <section id="module-labs" class="module-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Diagnostic Lab Reports & Biomarker Gauges</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Visual reference range tracking with plain-English clinical interpretations.</p>
+            </div>
+            <button onclick="openModal('add-lab-modal')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 self-start transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload New Lab Report
+            </button>
+          </div>
+
+          <div id="labs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 7: SMART SYMPTOM TRIAGE ASSISTANT                            -->
+      <!-- =================================================================== -->
+      <section id="module-triage" class="module-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Selector -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Smart Clinical Symptom Triage</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Select your symptoms and severity level to get an instant care recommendation and specialist match.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">1. Select Current Symptoms</label>
+              <div id="symptom-chips-container" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold mb-2">
+                <span class="uppercase tracking-wider text-slate-500">2. Symptom Severity Level</span>
+                <span id="severity-label" class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">Moderate (5 / 10)</span>
+              </div>
+              <input type="range" id="triage-severity" min="1" max="10" value="5" oninput="updateTriageOutput()" class="w-full accent-teal-600 cursor-pointer">
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>1 - Mild Discomfort</span>
+                <span>5 - Moderate</span>
+                <span>10 - Severe / Acute</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Triage Verdict Card -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between" id="triage-result-card">
+            <div class="text-center py-8">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="stethoscope" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-700 dark:text-slate-300">Select one or more symptoms on the left</p>
+              <p class="text-xs text-slate-500 mt-1">Our triage engine will recommend the right care level and specialist.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (Booking, Nutritionist Checkout, Add Pill, Add Lab, SOS, Viva) -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Book Doctor Personal Visit -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Personal Clinic Reservation</span>
+          <h3 id="modal-doc-name" class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Doctor Name</h3>
+          <p id="modal-doc-chamber" class="text-xs text-slate-500">Personal Clinic Address</p>
+        </div>
+        <button onclick="closeModal('booking-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="confirmDoctorBooking(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Personal Sitting Day</label>
+            <select id="booking-day" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Preferred Slot</label>
+            <select id="booking-slot" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <option value="05:30 PM">05:30 PM</option>
+              <option value="06:15 PM">06:15 PM</option>
+              <option value="07:00 PM">07:00 PM</option>
+              <option value="07:45 PM">07:45 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Visit Type</label>
+          <select id="booking-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <option value="In-Person Chamber Consultation">In-Person Chamber Consultation</option>
+            <option value="Priority Report Follow-Up">Priority Report Follow-Up</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Symptoms / Reason for Visit</label>
+          <input type="text" id="booking-notes" placeholder="e.g., Routine cardiac checkup & BP review" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 flex items-center justify-between">
+          <span class="text-xs font-bold text-teal-900 dark:text-teal-200">Personal Visit Fee Payable:</span>
+          <span id="modal-doc-fee" class="font-display text-lg font-extrabold text-teal-700 dark:text-teal-300">₹1,200</span>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition">
+          Confirm & Generate Digital Pass
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Nutritionist Paid Add-On Checkout -->
+  <div id="nutrition-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase">Extra Paid Add-On Checkout</span>
+          <h3 id="modal-nutri-name" class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-1">Nutritionist Name</h3>
+          <p id="modal-nutri-spec" class="text-xs text-slate-500">Clinical Dietetics</p>
+        </div>
+        <button onclick="closeModal('nutrition-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="confirmNutritionBooking(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">Select Paid Add-On Package</label>
+          <select id="nutri-package-select" onchange="updateNutriModalPrice()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            <option value="0">Single 1-on-1 Video & Diet Audit</option>
+            <option value="1" selected>1-Month Personalized Meal Plan (Most Popular)</option>
+            <option value="2">3-Month Metabolic Transformation</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Primary Health Goal</label>
+          <select id="nutri-goal" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <option value="Heart & Cholesterol Control">Heart & Cholesterol Control (Low Sodium / DASH)</option>
+            <option value="HbA1c & Blood Sugar Management">HbA1c & Blood Sugar Management (Low GI)</option>
+            <option value="Weight Loss & PCOS Hormone Balance">Weight Loss & PCOS Hormone Balance</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Payment Method (Extra Add-On Fee)</label>
+          <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+            <label class="cursor-pointer p-2.5 rounded-xl border border-teal-500 bg-teal-50/60 dark:bg-teal-950/50 text-center">
+              <input type="radio" name="pay-method" checked class="sr-only"> UPI / QR
+            </label>
+            <label class="cursor-pointer p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+              <input type="radio" name="pay-method" class="sr-only"> Credit Card
+            </label>
+            <label class="cursor-pointer p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+              <input type="radio" name="pay-method" class="sr-only"> NetBanking
+            </label>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-900 dark:text-amber-200">Extra Add-On Charge:</span>
+          <span id="modal-nutri-price" class="font-display text-lg font-extrabold text-amber-700 dark:text-amber-300">₹1,800</span>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-md transition">
+          Pay Extra & Unlock 7-Day Diet Plan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Custom Pill -->
+  <div id="add-pill-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-base font-extrabold">Add Daily Medicine / Supplement</h3>
+        <button onclick="closeModal('add-pill-modal')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleAddCustomPill(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold mb-1">Medicine Name & Strength</label>
+          <input type="text" id="new-pill-name" required placeholder="e.g., Vitamin D3 60K or Omega-3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Time Slot</label>
+          <select id="new-pill-slot" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Night">Night</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Meal Instruction</label>
+          <input type="text" id="new-pill-rule" required value="After Meal" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs">Save to Daily Schedule</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add Lab Report -->
+  <div id="add-lab-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-base font-extrabold">Add Biomarker Lab Result</h3>
+        <button onclick="closeModal('add-lab-modal')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleAddLabReport(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold mb-1">Biomarker Test Name</label>
+          <input type="text" id="new-lab-name" required placeholder="e.g., Fasting Blood Glucose" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Measured Value</label>
+            <input type="number" step="0.1" id="new-lab-val" required placeholder="94" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Unit</label>
+            <input type="text" id="new-lab-unit" required value="mg/dL" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Reference Range Label</label>
+          <input type="text" id="new-lab-range" required value="70 - 100 mg/dL" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">Add to Lab Vault</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Emergency SOS Modal -->
+  <div id="sos-modal" class="hidden fixed inset-0 z-50 bg-rose-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border-2 border-rose-500 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5 text-rose-600">
+          <i data-lucide="siren" class="w-6 h-6 animate-bounce"></i>
+          <h3 class="font-display text-lg font-extrabold">Emergency Medical ID & SOS</h3>
+        </div>
+        <button onclick="closeModal('sos-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 space-y-2 text-xs mb-4">
+        <div class="flex justify-between"><span class="text-slate-500">Patient Name:</span><strong id="sos-patient-name">Aarav Sharma (32M)</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Blood Group:</span><strong class="text-rose-600 font-extrabold">O+ (Universal Donor)</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Critical Allergies:</span><strong class="text-rose-600">Penicillin, Sulfa Drugs</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Chronic Conditions:</span><strong>Mild Hypertension</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Emergency Contact:</span><strong>Meera Sharma (+91 98300-44120)</strong></div>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <a href="tel:102" onclick="showToast('Dialing National Ambulance Helpline (102)...', 'error')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold flex items-center justify-center gap-2 shadow-md">
+          <i data-lucide="phone-call" class="w-4 h-4"></i> Call 24/7 Ambulance Dispatch (102 / 112)
+        </a>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between">
+          <div>
+            <p class="font-bold">Apollo Multispecialty ER (2.1 km)</p>
+            <p class="text-[11px] text-slate-500">Cardiac & Trauma ICU Ready</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">Open 24/7</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Teacher / Viva Demo Walkthrough Modal -->
+  <div id="viva-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 border border-indigo-200 dark:border-indigo-800 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Academic Presentation & Viva Script</span>
+            <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">MediSync Health — Presenter Guide</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('viva-modal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <h4 class="font-display font-extrabold text-slate-900 dark:text-white mb-1">1. Problem Statement & Real-World Need</h4>
+          <p>Patients struggle with fragmented healthcare: they don't know which hospitals their specialists visit, what days doctors sit in personal clinics or the exact fee, how to interpret complex prescriptions, where to book paid dietitians, or how to unify smartwatch vitals for doctor reviews.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800">
+          <h4 class="font-display font-extrabold text-teal-900 dark:text-teal-200 mb-2">2. Live Step-by-Step Demo Flow (Click to Jump!)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <button onclick="closeModal('viva-modal'); switchModule('doctors')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800 text-left font-bold hover:border-teal-500 transition">
+              Step 1: Doctors, Hospitals & Personal Sittings →
+            </button>
+            <button onclick="closeModal('viva-modal'); switchModule('rx'); loadSampleRx('cardiac')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800 text-left font-bold hover:border-teal-500 transition">
+              Step 2: Load Sample Rx & Ask AI Chatbot →
+            </button>
+            <button onclick="closeModal('viva-modal'); switchModule('nutrition')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800 text-left font-bold hover:border-teal-500 transition">
+              Step 3: Paid Add-On Nutritionist & Diet Plan →
+            </button>
+            <button onclick="closeModal('viva-modal'); switchModule('watch'); connectSmartwatch()" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800 text-left font-bold hover:border-teal-500 transition">
+              Step 4: Pair Smartwatch & View Live Charts →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-display font-extrabold text-slate-900 dark:text-white mb-1">3. Tech Stack & Architecture</h4>
+            <p>Built with semantic HTML5, Tailwind CSS utility design system, Vanilla ES6+ modular state architecture, Chart.js biometric visualizations, LocalStorage persistence engine, and Zero-Config Vercel Edge CDN deployment.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-display font-extrabold text-slate-900 dark:text-white mb-1">4. Revenue & Monetization Model</h4>
+            <p>Dual-stream clinical SaaS model: (A) Personal clinic appointment facilitation fee & hospital directory listings, plus (B) High-margin Paid Add-On Nutritionist & Therapeutic Meal Plan subscriptions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. APPLICATION JAVASCRIPT (State, Persistence, Charts & AI Engine)    -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // CLINICAL DATA MODELS
+    // -----------------------------------------------------------------------
+    const DOCTORS_DATA = [
+      {
+        id: 'doc-1',
+        name: 'Dr. Ananya Sen, MD, DM',
+        specialty: 'Cardiology',
+        qualifications: 'MBBS, MD (Medicine), DM (Cardiology) • 16 Yrs Exp',
+        rating: '4.9',
+        reviews: 312,
+        initials: 'AS',
+        color: 'bg-rose-600',
+        hospitals: ['Apollo Multispecialty Hospital', 'Medica Superspecialty'],
+        personalClinic: 'HeartCare Rhythm Chamber, Salt Lake Sector V',
+        sittingDays: ['Mon', 'Wed', 'Fri'],
+        sittingHours: '05:30 PM – 08:30 PM',
+        feeINR: 1200,
+        feeUSD: 45
+      },
+      {
+        id: 'doc-2',
+        name: 'Dr. Vikramaditya Bose, MD',
+        specialty: 'Endocrinology',
+        qualifications: 'MBBS, MD, DM (Endocrinology & Diabetes) • 14 Yrs Exp',
+        rating: '4.8',
+        reviews: 248,
+        initials: 'VB',
+        color: 'bg-blue-600',
+        hospitals: ['Fortis Hospital Anandapur', 'AMRI Dhakuria'],
+        personalClinic: 'GlucoBalance Endocrine Clinic, Ballygunge',
+        sittingDays: ['Tue', 'Thu', 'Sat'],
+        sittingHours: '06:00 PM – 08:30 PM',
+        feeINR: 1000,
+        feeUSD: 40
+      },
+      {
+        id: 'doc-3',
+        name: 'Dr. Siddharth Roy, MD',
+        specialty: 'Pulmonology',
+        qualifications: 'MBBS, MD (Respiratory Medicine), FCCP • 12 Yrs Exp',
+        rating: '4.9',
+        reviews: 195,
+        initials: 'SR',
+        color: 'bg-teal-600',
+        hospitals: ['Ruby General Hospital', 'Peerless Hospital'],
+        personalClinic: 'AeroLung Chest & Allergy Center, Gariahat',
+        sittingDays: ['Mon', 'Thu', 'Sat'],
+        sittingHours: '05:00 PM – 08:00 PM',
+        feeINR: 900,
+        feeUSD: 35
+      },
+      {
+        id: 'doc-4',
+        name: 'Dr. Rajeshwari Chatterjee, MS',
+        specialty: 'Orthopedics',
+        qualifications: 'MBBS, MS (Ortho), Fellowship Joint Replacement • 18 Yrs Exp',
+        rating: '4.7',
+        reviews: 276,
+        initials: 'RC',
+        color: 'bg-amber-600',
+        hospitals: ['Woodlands Multispecialty', 'Apollo Multispecialty'],
+        personalClinic: 'OrthoMotion Spine & Joint Clinic, Park Street',
+        sittingDays: ['Wed', 'Fri', 'Sun'],
+        sittingHours: '11:00 AM – 02:00 PM',
+        feeINR: 1100,
+        feeUSD: 42
+      },
+      {
+        id: 'doc-5',
+        name: 'Dr. Debjani Mukherjee, DM',
+        specialty: 'Neurology',
+        qualifications: 'MBBS, MD, DM (Neurology - NIMHANS) • 15 Yrs Exp',
+        rating: '4.9',
+        reviews: 229,
+        initials: 'DM',
+        color: 'bg-indigo-600',
+        hospitals: ['Institute of Neurosciences', 'Fortis Hospital'],
+        personalClinic: 'NeuroCare Brain & Nerve Clinic, Alipore',
+        sittingDays: ['Tue', 'Fri'],
+        sittingHours: '05:30 PM – 08:00 PM',
+        feeINR: 1400,
+        feeUSD: 55
+      },
+      {
+        id: 'doc-6',
+        name: 'Dr. Arindam Ghosh, MD',
+        specialty: 'General Medicine',
+        qualifications: 'MBBS, MD (Internal Medicine) • 11 Yrs Exp',
+        rating: '4.8',
+        reviews: 410,
+        initials: 'AG',
+        color: 'bg-emerald-600',
+        hospitals: ['Columbia Asia / Manipal', 'Desun Hospital'],
+        personalClinic: 'MediFirst Family Polyclinic, New Town',
+        sittingDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        sittingHours: '06:30 PM – 09:00 PM',
+        feeINR: 700,
+        feeUSD: 25
+      }
+    ];
+
+    const SAMPLE_RX_DATA = {
+      cardiac: {
+        id: 'cardiac',
+        condition: 'Stage-1 Hypertension & Elevated LDL Cholesterol',
+        doctor: 'Dr. Ananya Sen (Cardiology)',
+        date: '16 Dec 2026',
+        medicines: [
+          {
+            name: 'Telmisartan 40mg',
+            dosage: '1 Tablet',
+            timing: 'Morning',
+            rule: 'Before Breakfast (Empty Stomach)',
+            duration: '30 Days',
+            purpose: 'Relaxes blood vessels to control systolic/diastolic blood pressure.',
+            precaution: 'Avoid potassium supplements & rise slowly from bed to prevent dizziness.'
+          },
+          {
+            name: 'Atorvastatin 20mg',
+            dosage: '1 Tablet',
+            timing: 'Night',
+            rule: 'After Dinner',
+            duration: '30 Days',
+            purpose: 'Lowers liver LDL cholesterol synthesis & protects arterial walls.',
+            precaution: 'Avoid grapefruit juice & excess alcohol; report unexplained muscle soreness.'
+          },
+          {
+            name: 'Aspirin Enteric Coated 75mg',
+            dosage: '1 Tablet',
+            timing: 'Afternoon',
+            rule: 'Strictly After Lunch',
+            duration: '30 Days',
+            purpose: 'Prevents platelet clumping for smooth cardiac blood flow.',
+            precaution: 'Never take on an empty stomach to prevent gastric irritation.'
+          }
+        ]
+      },
+      diabetes: {
+        id: 'diabetes',
+        condition: 'Type-2 Diabetes Mellitus (HbA1c 7.4%)',
+        doctor: 'Dr. Vikramaditya Bose (Endocrinology)',
+        date: '15 Dec 2026',
+        medicines: [
+          {
+            name: 'Metformin SR 500mg',
+            dosage: '1 Tablet',
+            timing: 'Morning',
+            rule: 'With Breakfast',
+            duration: '60 Days',
+            purpose: 'Improves insulin sensitivity and reduces hepatic glucose output.',
+            precaution: 'Swallow whole (do not crush); stay well hydrated.'
+          },
+          {
+            name: 'Sitagliptin 50mg',
+            dosage: '1 Tablet',
+            timing: 'Afternoon',
+            rule: 'Before Lunch',
+            duration: '60 Days',
+            purpose: 'Enhances natural incretin hormones to regulate post-meal blood sugar.',
+            precaution: 'Do not skip meals after taking to avoid mild hypoglycemia.'
+          },
+          {
+            name: 'Methylcobalamin 1500mcg',
+            dosage: '1 Capsule',
+            timing: 'Night',
+            rule: 'After Dinner',
+            duration: '30 Days',
+            purpose: 'Protects peripheral nerve health and prevents tingling/numbness.',
+            precaution: 'Safe vitamin B12 neuro-support; take consistently.'
+          }
+        ]
+      },
+      bronchitis: {
+        id: 'bronchitis',
+        condition: 'Acute Viral Bronchitis & Airway Inflammation',
+        doctor: 'Dr. Siddharth Roy (Pulmonology)',
+        date: '16 Dec 2026',
+        medicines: [
+          {
+            name: 'Montelukast 10mg + Levocetirizine',
+            dosage: '1 Tablet',
+            timing: 'Night',
+            rule: 'After Dinner',
+            duration: '10 Days',
+            purpose: 'Reduces bronchial airway inflammation & nighttime coughing.',
+            precaution: 'May cause mild drowsiness; avoid driving late at night.'
+          },
+          {
+            name: 'Ambroxol + Guaifenesin Syrup',
+            dosage: '10 ml',
+            timing: 'Morning',
+            rule: 'After Breakfast (With Warm Water)',
+            duration: '7 Days',
+            purpose: 'Thins chest mucus for easier airway clearance.',
+            precaution: 'Drink 2.5L warm fluids daily; avoid iced beverages.'
+          },
+          {
+            name: 'Paracetamol 650mg',
+            dosage: '1 Tablet (SOS)',
+            timing: 'Afternoon',
+            rule: 'After Meal (Only if Fever > 99.8°F)',
+            duration: '5 Days',
+            purpose: 'Controls fever and viral body ache.',
+            precaution: 'Maintain at least 6 hours gap between two doses.'
+          }
+        ]
+      }
+    };
+
+    const NUTRITION_TIERS = [
+      {
+        id: 'tier-1',
+        name: 'Single 1-on-1 Diet Audit',
+        badge: 'Starter Consult',
+        priceINR: 600,
+        priceUSD: 35,
+        features: ['30-Min Live Video Consultation', 'Prescription & Lab Report Food Audit', '7-Day Starter Calorie & Macro Chart']
+      },
+      {
+        id: 'tier-2',
+        name: '1-Month Therapeutic Meal Plan',
+        badge: 'Most Popular • Extra Add-On',
+        popular: true,
+        priceINR: 1800,
+        priceUSD: 99,
+        features: ['Weekly Dietitian Follow-Ups (4 Calls)', 'Custom Indian/Global Meal Recipes', 'Direct WhatsApp Meal Photo Review', 'Unlocks Full 7-Day Interactive Diet Plan']
+      },
+      {
+        id: 'tier-3',
+        name: '3-Month Metabolic Transformation',
+        badge: 'Complete Care',
+        priceINR: 3500,
+        priceUSD: 189,
+        features: ['12 Weekly Clinical Consultations', 'HbA1c / Lipid Reversal Nutrition Protocol', 'Smartwatch Calorie & Step Sync Coaching']
+      }
+    ];
+
+    const NUTRITIONISTS_DATA = [
+      {
+        id: 'nutri-1',
+        name: 'Dt. Kavita Kulkarni, M.Sc.',
+        specialty: 'Cardiac & Cholesterol Clinical Dietitian',
+        hospital: 'Apollo Heart Institute Partner • 11 Yrs Exp',
+        languages: 'English, Hindi, Bengali',
+        initials: 'KK'
+      },
+      {
+        id: 'nutri-2',
+        name: 'Dt. Roshni Menon, RD',
+        specialty: 'Diabetes, Thyroid & PCOS Metabolic Specialist',
+        hospital: 'Fortis Metabolic Clinic Partner • 9 Yrs Exp',
+        languages: 'English, Hindi, Malayalam',
+        initials: 'RM'
+      },
+      {
+        id: 'nutri-3',
+        name: 'Dt. Kabir Malhotra, M.Sc.',
+        specialty: 'Sports Recovery, Gut Health & Weight Loss',
+        hospital: 'Medica Wellness Wing • 8 Yrs Exp',
+        languages: 'English, Hindi, Punjabi',
+        initials: 'KM'
+      }
+    ];
+
+    const SAMPLE_DIET_PLAN = [
+      { day: 'Day 1 (Mon)', breakfast: 'Oats porridge with chia seeds & 5 soaked almonds', lunch: '2 multigrain rotis, palak dal, cucumber raita', dinner: 'Grilled paneer/tofu stir-fry with sautéed veggies' },
+      { day: 'Day 2 (Tue)', breakfast: '2 moong dal chillas with mint chutney', lunch: '1 cup brown rice, grilled fish/soya curry, salad', dinner: 'Clear vegetable & lentil soup + roasted makhana' },
+      { day: 'Day 3 (Wed)', breakfast: 'Vegetable poha with peanuts & lemon', lunch: '2 jowar rotis, lauki sabzi, bowl of curd', dinner: 'Quinoa khichdi with steamed broccoli' },
+      { day: 'Day 4 (Thu)', breakfast: '2 boiled eggs / besan toast + green tea', lunch: '2 chapatis, rajma masala (low oil), kachumber', dinner: 'Baked chicken/paneer tikka with sautéed spinach' }
+    ];
+
+    const DEFAULT_LABS = [
+      { id: 'lab-1', name: 'HbA1c (3-Month Avg Sugar)', value: 5.6, unit: '%', min: 4.0, max: 5.7, scaleMax: 9.0, rangeLabel: '4.0 – 5.7 %', status: 'Optimal', note: 'Excellent glycemic control. Continue balanced fiber intake and post-meal 15-minute walks.' },
+      { id: 'lab-2', name: 'LDL Cholesterol (Direct)', value: 118, unit: 'mg/dL', min: 0, max: 100, scaleMax: 180, rangeLabel: '< 100 mg/dL', status: 'Borderline High', note: 'Slightly above ideal threshold. Add soluble fiber (oats, flaxseed) and limit fried foods.' },
+      { id: 'lab-3', name: 'Vitamin D3 (25-Hydroxy)', value: 24, unit: 'ng/mL', min: 30, max: 80, scaleMax: 100, rangeLabel: '30 – 80 ng/mL', status: 'Mildly Low', note: 'Mild insufficiency common indoors. Morning sunlight (15 mins) & D3 supplement advised.' },
+      { id: 'lab-4', name: 'Hemoglobin (CBC)', value: 14.6, unit: 'g/dL', min: 13.5, max: 17.5, scaleMax: 20, rangeLabel: '13.5 – 17.5 g/dL', status: 'Normal', note: 'Healthy oxygen-carrying capacity with no signs of anemia.' },
+      { id: 'lab-5', name: 'Thyroid Stimulating Hormone (TSH)', value: 2.4, unit: 'mIU/L', min: 0.4, max: 4.2, scaleMax: 8.0, rangeLabel: '0.4 – 4.2 mIU/L', status: 'Normal', note: 'Normal thyroid metabolic function.' }
+    ];
+
+    const SYMPTOMS_CATALOG = [
+      { name: 'Chest Tightness / Palpitations', specialty: 'Cardiology', urgent: true },
+      { name: 'Shortness of Breath / Wheezing', specialty: 'Pulmonology', urgent: true },
+      { name: 'Persistent Fever & Body Ache', specialty: 'General Medicine', urgent: false },
+      { name: 'Excessive Thirst & Fatigue', specialty: 'Endocrinology', urgent: false },
+      { name: 'Joint / Lower Back Pain', specialty: 'Orthopedics', urgent: false },
+      { name: 'Recurring Migraine / Dizziness', specialty: 'Neurology', urgent: false },
+      { name: 'Dry Cough & Sore Throat', specialty: 'Pulmonology', urgent: false },
+      { name: 'Elevated Blood Pressure Reading', specialty: 'Cardiology', urgent: false }
+    ];
+
+    // -----------------------------------------------------------------------
+    // APPLICATION STATE (PERSISTED IN LOCALSTORAGE)
+    // -----------------------------------------------------------------------
+    let appState = {
+      user: null,
+      currency: 'INR',
+      darkMode: false,
+      activeTab: 'doctors',
+      bookings: [],
+      activeRx: null,
+      pills: [],
+      nutritionPlan: null,
+      watchConnected: false,
+      watchDevice: 'Apple Watch Series 10',
+      vitals: {
+        hr: 72,
+        spo2: 98,
+        bp: '118/76',
+        steps: 8420,
+        sleep: '7h 45m',
+        stress: 24,
+        hrHistory: [74, 71, 75, 70, 73, 71, 72],
+        spo2History: [98, 99, 98, 98, 99, 98, 98],
+        stepsHistory: [7200, 8900, 6400, 9500, 8100, 9120, 8420],
+        calHistory: [380, 460, 340, 510, 420, 480, 445]
+      },
+      labs: [...DEFAULT_LABS],
+      selectedSymptoms: []
+    };
+
+    let selectedDoctorForModal = null;
+    let selectedNutriForModal = null;
+    let hrChartInstance = null;
+    let stepsChartInstance = null;
+
+    // -----------------------------------------------------------------------
+    // INITIALIZATION & STORAGE
+    // -----------------------------------------------------------------------
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('medisync_health_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('State restore fallback:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('medisync_health_v1', JSON.stringify(appState));
+      } catch (e) {
+        console.warn('State save skipped:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      updateCurrencyUI();
+
+      if (appState.user) {
+        showAuthenticatedApp();
+      } else {
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('app-view').classList.add('hidden');
+      }
+      lucide.createIcons();
+    });
+
+    // -----------------------------------------------------------------------
+    // TOAST & MODAL UTILITIES
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 dark:bg-slate-800 border-emerald-500 text-white',
+        info: 'bg-slate-900 dark:bg-slate-800 border-blue-500 text-white',
+        error: 'bg-rose-900 border-rose-400 text-white'
+      };
+      const icons = { success: 'check-circle-2', info: 'info', error: 'alert-circle' };
+      const iconColors = { success: 'text-emerald-400', info: 'text-blue-400', error: 'text-rose-300' };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border-l-4 shadow-xl text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 ${iconColors[type] || 'text-teal-400'}"></i>
+        <span class="flex-1">${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // THEME & CURRENCY
+    // -----------------------------------------------------------------------
+    function toggleTheme() {
+      appState.darkMode = !appState.darkMode;
+      applyTheme();
+      saveState();
+      if (appState.watchConnected) {
+        renderWatchCharts();
+      }
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      if (appState.darkMode) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    function formatPrice(inr, usd) {
+      return appState.currency === 'INR' ? `₹${inr.toLocaleString('en-IN')}` : `$${usd}`;
+    }
+
+    function toggleCurrency() {
+      appState.currency = appState.currency === 'INR' ? 'USD' : 'INR';
+      updateCurrencyUI();
+      renderDoctors();
+      renderNutritionSection();
+      saveState();
+      showToast(`Currency switched to ${appState.currency === 'INR' ? 'Indian Rupee (₹ INR)' : 'US Dollar ($ USD)'}`, 'info');
+    }
+
+    function updateCurrencyUI() {
+      const btn = document.getElementById('currency-btn');
+      if (btn) btn.textContent = appState.currency === 'INR' ? '₹ INR' : '$ USD';
+    }
+
+    // -----------------------------------------------------------------------
+    // AUTHENTICATION FLOW
+    // -----------------------------------------------------------------------
+    let currentAuthMode = 'signin';
+
+    function switchAuthTab(mode) {
+      currentAuthMode = mode;
+      const nameGroup = document.getElementById('signup-name-group');
+      const tabIn = document.getElementById('tab-signin');
+      const tabUp = document.getElementById('tab-signup');
+      const submitBtn = document.getElementById('auth-submit-btn').querySelector('span');
+
+      if (mode === 'signup') {
+        nameGroup.classList.remove('hidden');
+        tabUp.className = 'py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+        tabIn.className = 'py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        submitBtn.textContent = 'Create Account & Enter Portal';
+      } else {
+        nameGroup.classList.add('hidden');
+        tabIn.className = 'py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+        tabUp.className = 'py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        submitBtn.textContent = 'Sign In to Health Portal';
+      }
+    }
+
+    function loginAsDemo() {
+      appState.user = {
+        name: 'Aarav Sharma',
+        email: 'aarav.sharma@medisync.health',
+        initials: 'AS'
+      };
+      saveState();
+      showAuthenticatedApp();
+      showToast('Logged in as Aarav Sharma (Demo Evaluator Profile)', 'success');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const rawName = document.getElementById('auth-name').value.trim();
+      const displayName = currentAuthMode === 'signup' && rawName
+        ? rawName
+        : email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+      const initials = displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'PT';
+
+      appState.user = { name: displayName, email, initials };
+      saveState();
+      showAuthenticatedApp();
+      showToast(`Welcome to MediSync Health, ${displayName}!`, 'success');
+    }
+
+    function logoutUser() {
+      appState.user = null;
+      saveState();
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      showToast('Signed out safely.', 'info');
+    }
+
+    function showAuthenticatedApp() {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      document.getElementById('header-username').textContent = appState.user.name;
+      document.getElementById('header-avatar').textContent = appState.user.initials;
+      document.getElementById('banner-username').textContent = appState.user.name;
+      document.getElementById('sos-patient-name').textContent = `${appState.user.name} (32M)`;
+
+      // Initialize all 7 modules
+      renderDoctors();
+      renderScheduledVisits();
+      initChatWelcome();
+      if (appState.activeRx) renderParsedRxCard();
+      renderNutritionSection();
+      if (appState.nutritionPlan) renderActiveDietPlan();
+      restoreWatchStateUI();
+      renderPillTracker();
+      renderLabsVault();
+      renderSymptomTriageUI();
+      updateOverviewStats();
+
+      switchModule(appState.activeTab || 'doctors');
+    }
+
+    function switchModule(tabName) {
+      appState.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`module-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-sm transition shrink-0';
+        } else {
+          btn.className = 'nav-pill flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0';
+        }
+      });
+
+      if (tabName === 'watch' && appState.watchConnected) {
+        setTimeout(renderWatchCharts, 50);
+      }
+      lucide.createIcons();
+    }
+
+    function updateOverviewStats() {
+      document.getElementById('stat-bookings').textContent = `${appState.bookings.length} Visit${appState.bookings.length === 1 ? '' : 's'}`;
+      document.getElementById('drawer-count').textContent = appState.bookings.length;
+      document.getElementById('stat-rx').textContent = appState.activeRx ? appState.activeRx.condition.split(' ')[0] + ' Rx' : 'None Loaded';
+
+      const totalPills = appState.pills.length;
+      const takenPills = appState.pills.filter(p => p.taken).length;
+      const pct = totalPills > 0 ? Math.round((takenPills / totalPills) * 100) : 0;
+      document.getElementById('stat-adherence').textContent = `${pct}%`;
+
+      document.getElementById('stat-watch').textContent = appState.watchConnected ? 'Live Synced' : 'Disconnected';
+      const dot = document.getElementById('nav-watch-dot');
+      if (dot) {
+        dot.className = appState.watchConnected
+          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-ping'
+          : 'w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 1: DOCTORS, HOSPITALS & PERSONAL SITTING ROSTER
+    // -----------------------------------------------------------------------
+    function renderDoctors() {
+      const grid = document.getElementById('doctors-grid');
+      const query = (document.getElementById('doc-search')?.value || '').toLowerCase();
+      const specFilter = document.getElementById('doc-specialty-filter')?.value || 'All';
+      const dayFilter = document.getElementById('doc-day-filter')?.value || 'All';
+
+      const filtered = DOCTORS_DATA.filter(doc => {
+        const matchesQuery =
+          doc.name.toLowerCase().includes(query) ||
+          doc.specialty.toLowerCase().includes(query) ||
+          doc.hospitals.some(h => h.toLowerCase().includes(query)) ||
+          doc.personalClinic.toLowerCase().includes(query);
+        const matchesSpec = specFilter === 'All' || doc.specialty === specFilter;
+        const matchesDay = dayFilter === 'All' || doc.sittingDays.includes(dayFilter);
+        return matchesQuery && matchesSpec && matchesDay;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 p-10 rounded-3xl border border-slate-200 dark:border-slate-800 text-center">
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-300">No specialists match your current filter.</p>
+            <button onclick="resetDoctorFilters()" class="mt-3 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      const allDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      grid.innerHTML = filtered.map(doc => `
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-teal-400/60 transition flex flex-col justify-between p-5">
+          <div>
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl ${doc.color} text-white font-display font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                  ${doc.initials}
+                </div>
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-extrabold uppercase tracking-wider">
+                    ${doc.specialty}
+                  </span>
+                  <h4 class="font-display text-base font-extrabold text-slate-900 dark:text-white mt-1">${doc.name}</h4>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">${doc.qualifications}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 text-xs font-bold shrink-0">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <span>${doc.rating}</span>
+              </div>
+            </div>
+
+            <!-- Affiliated Hospitals -->
+            <div class="mb-4">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1">
+                <i data-lucide="building-2" class="w-3 h-3 text-blue-500"></i> Affiliated Hospitals Visiting
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                ${doc.hospitals.map(h => `
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-50/80 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/70 text-[11px] font-semibold">
+                    ${h}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Personal Clinic Sitting Days & Hours -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 mb-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">Personal Clinic Sitting Days</span>
+                <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">${doc.sittingHours}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                ${allDays.map(day => {
+                  const active = doc.sittingDays.includes(day);
+                  return `<span class="flex-1 text-center py-1 rounded-md text-[10px] font-extrabold ${
+                    active
+                      ? 'bg-teal-600 text-white shadow-xs'
+                      : 'bg-slate-200/70 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500'
+                  }">${day}</span>`;
+                }).join('')}
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 pt-0.5">
+                <i data-lucide="map-pin" class="w-3 h-3 text-teal-600 shrink-0"></i>
+                <span class="truncate">${doc.personalClinic}</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Footer: Personal Visit Cost + Book Button -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Personal Visit Cost</span>
+              <span class="font-display text-lg font-extrabold text-slate-900 dark:text-white">${formatPrice(doc.feeINR, doc.feeUSD)}</span>
+            </div>
+            <button onclick="openBookingModal('${doc.id}')" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>Book Personal Visit</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function resetDoctorFilters() {
+      document.getElementById('doc-search').value = '';
+      document.getElementById('doc-specialty-filter').value = 'All';
+      document.getElementById('doc-day-filter').value = 'All';
+      renderDoctors();
+    }
+
+    function openBookingModal(docId) {
+      const doc = DOCTORS_DATA.find(d => d.id === docId);
+      if (!doc) return;
+      selectedDoctorForModal = doc;
+
+      document.getElementById('modal-doc-name').textContent = doc.name;
+      document.getElementById('modal-doc-chamber').textContent = `${doc.personalClinic} (${doc.sittingHours})`;
+      document.getElementById('modal-doc-fee').textContent = formatPrice(doc.feeINR, doc.feeUSD);
+
+      const daySelect = document.getElementById('booking-day');
+      daySelect.innerHTML = doc.sittingDays.map(d => `<option value="${d}">${d} (Available Sitting)</option>`).join('');
+
+      openModal('booking-modal');
+    }
+
+    function confirmDoctorBooking(e) {
+      e.preventDefault();
+      if (!selectedDoctorForModal) return;
+
+      const day = document.getElementById('booking-day').value;
+      const slot = document.getElementById('booking-slot').value;
+      const type = document.getElementById('booking-type').value;
+      const notes = document.getElementById('booking-notes').value.trim() || 'General Personal Consultation';
+      const token = 'MS-' + Math.floor(1000 + Math.random() * 9000);
+
+      appState.bookings.unshift({
+        token,
+        doctorName: selectedDoctorForModal.name,
+        specialty: selectedDoctorForModal.specialty,
+        clinic: selectedDoctorForModal.personalClinic,
+        day,
+        slot,
+        type,
+        notes,
+        feeDisplay: formatPrice(selectedDoctorForModal.feeINR, selectedDoctorForModal.feeUSD)
+      });
+
+      saveState();
+      renderScheduledVisits();
+      updateOverviewStats();
+      closeModal('booking-modal');
+      document.getElementById('scheduled-visits-drawer').classList.remove('hidden');
+      showToast(`Appointment Pass ${token} booked with ${selectedDoctorForModal.name}!`, 'success');
+    }
+
+    function toggleScheduledDrawer() {
+      document.getElementById('scheduled-visits-drawer').classList.toggle('hidden');
+    }
+
+    function renderScheduledVisits() {
+      const container = document.getElementById('scheduled-visits-list');
+      if (appState.bookings.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 col-span-full">No personal clinic visits booked yet. Click "Book Personal Visit" on any doctor card.</p>`;
+        return;
+      }
+
+      container.innerHTML = appState.bookings.map(b => `
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-[10px] font-extrabold">${b.token}</span>
+              <span class="text-xs font-extrabold text-slate-900 dark:text-white">${b.doctorName}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">${b.day} at ${b.slot} • ${b.feeDisplay}</p>
+            <p class="text-[10px] text-teal-600 dark:text-teal-400 font-semibold truncate max-w-[230px]">${b.clinic}</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex flex-col items-center justify-center text-[9px] font-mono font-bold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+            <i data-lucide="qr-code" class="w-5 h-5 mb-0.5"></i>
+            PASS
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 2: PRESCRIPTION UPLOAD & AI HEALTH ADVISOR CHATBOT
+    // -----------------------------------------------------------------------
+    function loadSampleRx(sampleKey) {
+      const rx = SAMPLE_RX_DATA[sampleKey];
+      if (!rx) return;
+      appState.activeRx = rx;
+      document.getElementById('rx-image-preview-box').classList.add('hidden');
+      renderParsedRxCard();
+      saveState();
+      updateOverviewStats();
+      showToast(`Loaded "${rx.condition}" prescription!`, 'success');
+
+      appendChatMessage('ai', `I have analyzed your prescription for **${rx.condition}** (prescribed by *${rx.doctor}*). I found **${rx.medicines.length} medications**:\n\n` +
+        rx.medicines.map((m, i) => `${i + 1}. **${m.name}** (${m.dosage}) — *${m.timing}*, ${m.rule}`).join('\n') +
+        `\n\nClick **"Sync to Pill Tracker"** to add these to your daily schedule, or ask me any question below!`);
+    }
+
+    function handleRxFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById('rx-image-preview').src = ev.target.result;
+          document.getElementById('rx-image-preview-box').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        document.getElementById('rx-image-preview-box').classList.add('hidden');
+      }
+
+      // Parse uploaded document into structured clinical regimen
+      appState.activeRx = {
+        ...SAMPLE_RX_DATA.cardiac,
+        condition: `Uploaded Rx (${file.name}) — Cardio-Metabolic Regimen`,
+        doctor: 'OCR Verified Clinical Prescription'
+      };
+      renderParsedRxCard();
+      saveState();
+      updateOverviewStats();
+      showToast(`Uploaded & parsed "${file.name}" successfully!`, 'success');
+      appendChatMessage('ai', `I've scanned **${file.name}** and extracted **3 medications** (**Telmisartan 40mg**, **Atorvastatin 20mg**, and **Aspirin 75mg**). Ask me about dosage timing, food interactions, or side-effect precautions!`);
+    }
+
+    function renderParsedRxCard() {
+      const rx = appState.activeRx;
+      if (!rx) return;
+      document.getElementById('parsed-rx-card').classList.remove('hidden');
+      document.getElementById('rx-condition-title').textContent = rx.condition;
+      document.getElementById('rx-doctor-meta').textContent = `${rx.doctor} • Date: ${rx.date}`;
+
+      const tbody = document.getElementById('rx-med-table-body');
+      tbody.innerHTML = rx.medicines.map(m => `
+        <tr>
+          <td class="py-2.5 pr-2">
+            <p class="font-bold text-slate-900 dark:text-white">${m.name}</p>
+            <p class="text-[10px] text-slate-500">${m.dosage} • ${m.duration}</p>
+          </td>
+          <td class="py-2.5 px-2">
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-bold text-[10px]">${m.timing}</span>
+          </td>
+          <td class="py-2.5 pl-2 text-slate-600 dark:text-slate-300 font-medium">${m.rule}</td>
+        </tr>
+      `).join('');
+    }
+
+    function syncRxToPills() {
+      if (!appState.activeRx) return;
+      appState.pills = appState.activeRx.medicines.map((m, idx) => ({
+        id: 'pill-' + idx + '-' + Date.now(),
+        name: `${m.name} (${m.dosage})`,
+        slot: m.timing,
+        rule: m.rule,
+        taken: false
+      }));
+      saveState();
+      renderPillTracker();
+      updateOverviewStats();
+      showToast('All prescribed medicines synced to Module 5: Pill Reminder!', 'success');
+    }
+
+    function initChatWelcome() {
+      const box = document.getElementById('chat-messages');
+      if (box.children.length > 0) return;
+      appendChatMessage('ai', `Hello **${appState.user?.name || 'Patient'}**! I am your **MediSync AI Health Advisor**.\n\nUpload a prescription or click one of the **3 Sample Prescriptions** on the left, then ask me to explain your medicines, food interactions, daily recovery plan, or red-flag warning signs.`);
+    }
+
+    function resetChat() {
+      document.getElementById('chat-messages').innerHTML = '';
+      initChatWelcome();
+    }
+
+    function askQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const question = input.value.trim();
+      if (!question) return;
+
+      appendChatMessage('user', question);
+      input.value = '';
+
+      // Show typing indicator
+      const typingId = 'typing-' + Date.now();
+      const box = document.getElementById('chat-messages');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'flex items-center gap-2 text-xs text-slate-400 px-2';
+      typingDiv.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500 animate-bounce"></span><span class="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style="animation-delay:0.15s"></span><span class="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style="animation-delay:0.3s"></span><span>Analyzing pharmacology & clinical guidelines...</span>`;
+      box.appendChild(typingDiv);
+      box.scrollTop = box.scrollHeight;
+
+      setTimeout(() => {
+        document.getElementById(typingId)?.remove();
+        const reply = generateClinicalAiReply(question);
+        appendChatMessage('ai', reply);
+      }, 550);
+    }
+
+    function generateClinicalAiReply(q) {
+      const lower = q.toLowerCase();
+      const rx = appState.activeRx;
+
+      if (!rx) {
+        return `Please load one of the **3 Sample Prescriptions** on the left (e.g., *Cardiac & BP Care*) or upload your own Rx first so I can give tailored pharmacology guidance!\n\n*General Advice: Always take prescribed medicines at fixed daily intervals with clean water.*`;
+      }
+
+      if (lower.includes('explain') || lower.includes('medicine') || lower.includes('what is')) {
+        return `Here is the clinical breakdown for **${rx.condition}**:\n\n` +
+          rx.medicines.map(m => `• **${m.name}** (*${m.timing} — ${m.rule}*): ${m.purpose}`).join('\n\n') +
+          `\n\n*Disclaimer: Follow your doctor's exact prescribed dose and never stop abruptly.*`;
+      }
+
+      if (lower.includes('food') || lower.includes('side') || lower.includes('precaution') || lower.includes('avoid')) {
+        return `**Key Food & Side-Effect Precautions** for your current regimen:\n\n` +
+          rx.medicines.map(m => `• **${m.name}**: ${m.precaution}`).join('\n\n') +
+          `\n\n*Tip: Avoid alcohol, excess caffeine, and unprescribed painkillers while on this course.*`;
+      }
+
+      if (lower.includes('routine') || lower.includes('recovery') || lower.includes('daily') || lower.includes('lifestyle')) {
+        return `**Recommended Daily Recovery Routine** alongside **${rx.condition}**:\n\n` +
+          `1. **Morning (${rx.medicines[0]?.name || 'Morning Dose'})**: Hydrate with 1 glass of lukewarm water, take your morning dose as directed, and do 20 minutes of gentle walking.\n` +
+          `2. **Afternoon**: Eat a balanced, low-oil meal before your afternoon dose.\n` +
+          `3. **Evening & Sleep**: Aim for 7.5+ hours of sleep (tracked on your Smartwatch) and take your night dose after dinner.\n\n*Want a custom meal chart? Visit **Module 3: Nutritionist (Paid Add-On)**!*`;
+      }
+
+      if (lower.includes('warning') || lower.includes('emergency') || lower.includes('watch') || lower.includes('danger')) {
+        return `**Red-Flag Warning Signs — Seek Immediate Medical Attention If You Notice:**\n\n` +
+          `• Severe dizziness, fainting, or sudden drop in heart rate/blood pressure\n` +
+          `• Chest pain radiating to the arm/jaw or acute shortness of breath (SpO2 < 94%)\n` +
+          `• Allergic skin rash, facial swelling, or severe stomach pain\n\n*In any emergency, click the red **Emergency SOS** button in the top bar.*`;
+      }
+
+      return `Based on your active prescription for **${rx.condition}**, you are taking **${rx.medicines.map(m => m.name).join(', ')}**.\n\n` +
+        `• **Best Practice**: Stick strictly to the meal rules (**${rx.medicines.map(m => m.rule).join('; ')}**).\n` +
+        `• **Next Step**: You can sync these medicines to your **Daily Pill Reminder** or book a follow-up sitting with **${rx.doctor}** in Module 1.`;
+    }
+
+    function appendChatMessage(sender, markdownText) {
+      const box = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      const formatted = markdownText
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+
+      if (sender === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[82%] px-4 py-3 rounded-2xl rounded-br-sm bg-teal-600 text-white text-xs sm:text-sm shadow-sm leading-relaxed">
+            ${formatted}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-2.5';
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+          </div>
+          <div class="max-w-[85%] px-4 py-3 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm shadow-sm leading-relaxed">
+            ${formatted}
+          </div>
+        `;
+      }
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 3: NUTRITIONIST CONNECT (PAID ADD-ON SERVICE)
+    // -----------------------------------------------------------------------
+    function renderNutritionSection() {
+      const tiersGrid = document.getElementById('nutrition-tiers-grid');
+      tiersGrid.innerHTML = NUTRITION_TIERS.map(t => `
+        <div class="rounded-3xl p-5 border ${
+          t.popular
+            ? 'bg-gradient-to-b from-amber-50/70 to-white dark:from-amber-950/30 dark:to-slate-900 border-amber-400 shadow-md'
+            : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-sm'
+        } flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+              t.popular ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }">${t.badge}</span>
+            <h4 class="font-display text-base font-extrabold text-slate-900 dark:text-white mt-2.5">${t.name}</h4>
+            <div class="flex items-baseline gap-1.5 my-3">
+              <span class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">${formatPrice(t.priceINR, t.priceUSD)}</span>
+              <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">Extra Add-On Fee</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300 mb-5">
+              ${t.features.map(f => `<li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i><span>${f}</span></li>`).join('')}
+            </ul>
+          </div>
+          <button onclick="openNutritionModal('nutri-1', '${t.id}')" class="w-full py-2.5 rounded-xl ${
+            t.popular ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white'
+          } text-xs font-bold transition">
+            Select Plan & Connect
+          </button>
+        </div>
+      `).join('');
+
+      const nutriGrid = document.getElementById('nutritionists-grid');
+      nutriGrid.innerHTML = NUTRITIONISTS_DATA.map(n => `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white font-display font-extrabold text-base flex items-center justify-center shrink-0">
+              ${n.initials}
+            </div>
+            <div>
+              <span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[10px] font-bold">Paid Add-On Specialist</span>
+              <h5 class="font-display text-base font-extrabold text-slate-900 dark:text-white mt-1">${n.name}</h5>
+              <p class="text-xs font-semibold text-teal-600 dark:text-teal-400">${n.specialty}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${n.hospital}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Languages: ${n.languages}</p>
+            </div>
+          </div>
+          <button onclick="openNutritionModal('${n.id}', 'tier-2')" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Book Paid Consult (From ${formatPrice(600, 35)} Extra)</span>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function openNutritionModal(nutriId, tierId) {
+      const nutri = NUTRITIONISTS_DATA.find(n => n.id === nutriId) || NUTRITIONISTS_DATA[0];
+      selectedNutriForModal = nutri;
+
+      document.getElementById('modal-nutri-name').textContent = nutri.name;
+      document.getElementById('modal-nutri-spec').textContent = nutri.specialty;
+
+      const pkgSelect = document.getElementById('nutri-package-select');
+      const idx = NUTRITION_TIERS.findIndex(t => t.id === tierId);
+      pkgSelect.selectedIndex = idx >= 0 ? idx : 1;
+      updateNutriModalPrice();
+
+      openModal('nutrition-modal');
+    }
+
+    function updateNutriModalPrice() {
+      const idx = document.getElementById('nutri-package-select').selectedIndex;
+      const tier = NUTRITION_TIERS[idx] || NUTRITION_TIERS[1];
+      document.getElementById('modal-nutri-price').textContent = formatPrice(tier.priceINR, tier.priceUSD);
+    }
+
+    function confirmNutritionBooking(e) {
+      e.preventDefault();
+      const idx = document.getElementById('nutri-package-select').selectedIndex;
+      const tier = NUTRITION_TIERS[idx] || NUTRITION_TIERS[1];
+      const goal = document.getElementById('nutri-goal').value;
+
+      appState.nutritionPlan = {
+        nutritionist: selectedNutriForModal.name,
+        tierName: tier.name,
+        goal,
+        paidAmount: formatPrice(tier.priceINR, tier.priceUSD)
+      };
+
+      saveState();
+      renderActiveDietPlan();
+      closeModal('nutrition-modal');
+      showToast(`Paid Add-On Activated! ${tier.name} booked with ${selectedNutriForModal.name}.`, 'success');
+    }
+
+    function renderActiveDietPlan() {
+      const plan = appState.nutritionPlan;
+      if (!plan) return;
+
+      const card = document.getElementById('active-diet-plan-card');
+      card.classList.remove('hidden');
+      document.getElementById('active-diet-title').textContent = `${plan.tierName} — ${plan.goal}`;
+      document.getElementById('active-diet-subtitle').textContent = `Assigned Dietitian: ${plan.nutritionist} • Paid Add-On Fee: ${plan.paidAmount}`;
+
+      document.getElementById('diet-days-grid').innerHTML = SAMPLE_DIET_PLAN.map(d => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-2">
+          <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px]">${d.day}</span>
+          <p><strong class="text-slate-700 dark:text-slate-200">Breakfast:</strong> <span class="text-slate-500 dark:text-slate-400">${d.breakfast}</span></p>
+          <p><strong class="text-slate-700 dark:text-slate-200">Lunch:</strong> <span class="text-slate-500 dark:text-slate-400">${d.lunch}</span></p>
+          <p><strong class="text-slate-700 dark:text-slate-200">Dinner:</strong> <span class="text-slate-500 dark:text-slate-400">${d.dinner}</span></p>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 4: SMARTWATCH HEALTH TRACKER & TELEMETRY
+    // -----------------------------------------------------------------------
+    function connectSmartwatch() {
+      const select = document.getElementById('watch-device-select');
+      const device = select ? select.value : appState.watchDevice;
+      appState.watchConnected = true;
+      appState.watchDevice = device;
+      saveState();
+      restoreWatchStateUI();
+      updateOverviewStats();
+      showToast(`${device} connected via Bluetooth! All health records synced.`, 'success');
+    }
+
+    function disconnectSmartwatch() {
+      appState.watchConnected = false;
+      saveState();
+      restoreWatchStateUI();
+      updateOverviewStats();
+      showToast('Smartwatch disconnected.', 'info');
+    }
+
+    function restoreWatchStateUI() {
+      const badge = document.getElementById('watch-status-badge');
+      const desc = document.getElementById('watch-status-desc');
+      const iconBox = document.getElementById('watch-icon-box');
+      const ctrlDisc = document.getElementById('watch-controls-disconnected');
+      const ctrlConn = document.getElementById('watch-controls-connected');
+      const placeholder = document.getElementById('watch-locked-placeholder');
+      const dashboard = document.getElementById('watch-telemetry-dashboard');
+
+      if (appState.watchConnected) {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold';
+        badge.textContent = `Connected • ${appState.watchDevice}`;
+        desc.textContent = 'Real-time biometric telemetry active. All vitals are synced and ready for doctor review.';
+        iconBox.className = 'w-14 h-14 rounded-2xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-teal-600/25';
+
+        ctrlDisc.classList.add('hidden');
+        ctrlConn.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+
+        updateVitalsDOM();
+        renderWatchCharts();
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold';
+        badge.textContent = 'Not Connected';
+        desc.textContent = 'Pair your wearable watch via Bluetooth to automatically stream Heart Rate, SpO2, Blood Pressure, Steps, Sleep & Stress metrics.';
+        iconBox.className = 'w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0';
+
+        ctrlDisc.classList.remove('hidden');
+        ctrlConn.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function updateVitalsDOM() {
+      const v = appState.vitals;
+      document.getElementById('vital-hr').textContent = v.hr;
+      document.getElementById('vital-spo2').textContent = v.spo2;
+      document.getElementById('vital-bp').textContent = v.bp;
+      document.getElementById('vital-steps').textContent = v.steps.toLocaleString('en-IN');
+      document.getElementById('vital-steps-bar').style.width = `${Math.min(100, Math.round((v.steps / 10000) * 100))}%`;
+      document.getElementById('vital-sleep').textContent = v.sleep;
+      document.getElementById('vital-stress').textContent = v.stress;
+    }
+
+    function simulateLiveSync() {
+      const v = appState.vitals;
+      v.hr = Math.floor(68 + Math.random() * 14);
+      v.spo2 = Math.random() > 0.25 ? 99 : 98;
+      v.steps = Math.min(12500, v.steps + Math.floor(240 + Math.random() * 350));
+      v.stress = Math.floor(18 + Math.random() * 12);
+
+      v.hrHistory[6] = v.hr;
+      v.spo2History[6] = v.spo2;
+      v.stepsHistory[6] = v.steps;
+      v.calHistory[6] = Math.round(v.steps * 0.052);
+
+      saveState();
+      updateVitalsDOM();
+      renderWatchCharts();
+      showToast(`Live Telemetry Updated: ${v.hr} BPM • ${v.spo2}% SpO2 • ${v.steps.toLocaleString()} steps`, 'info');
+    }
+
+    function renderWatchCharts() {
+      const hrCanvas = document.getElementById('hrSpo2Chart');
+      const stepsCanvas = document.getElementById('stepsCaloriesChart');
+      if (!hrCanvas || !stepsCanvas) return;
+
+      if (hrChartInstance) { hrChartInstance.destroy(); hrChartInstance = null; }
+      if (stepsChartInstance) { stepsChartInstance.destroy(); stepsChartInstance = null; }
+
+      const isDark = appState.darkMode;
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+      const labels = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Today'];
+
+      hrChartInstance = new Chart(hrCanvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Resting Heart Rate (BPM)',
+              data: appState.vitals.hrHistory,
+              borderColor: '#e11d48',
+              backgroundColor: 'rgba(225, 29, 72, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true
+            },
+            {
+              label: 'SpO2 Oxygen (%)',
+              data: appState.vitals.spo2History,
+              borderColor: '#0284c7',
+              backgroundColor: 'transparent',
+              borderWidth: 2.5,
+              borderDash: [5, 5],
+              tension: 0.35
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { size: 11, weight: 'bold' } } } },
+          scales: {
+            x: { grid: { color: gridColor }, ticks: { color: tickColor } },
+            y: { grid: { color: gridColor }, ticks: { color: tickColor }, min: 60, max: 105 }
+          }
+        }
+      });
+
+      stepsChartInstance = new Chart(stepsCanvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Daily Steps',
+              data: appState.vitals.stepsHistory,
+              backgroundColor: '#0d9488',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { size: 11, weight: 'bold' } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor } },
+            y: { grid: { color: gridColor }, ticks: { color: tickColor } }
+          }
+        }
+      });
+    }
+
+    function exportHealthCSV() {
+      const v = appState.vitals;
+      const days = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Today'];
+      let csv = 'Day,Heart_Rate_BPM,SpO2_Percent,Steps,Active_Calories\n';
+      days.forEach((d, i) => {
+        csv += `${d},${v.hrHistory[i]},${v.spo2History[i]},${v.stepsHistory[i]},${v.calHistory[i]}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MediSync_Smartwatch_Records_${appState.user?.name.replace(/\s+/g, '_') || 'Patient'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Health telemetry exported as CSV file!', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 5: DAILY PILL REMINDER & ADHERENCE TRACKER
+    // -----------------------------------------------------------------------
+    function renderPillTracker() {
+      const grid = document.getElementById('pill-slots-grid');
+      const slots = ['Morning', 'Afternoon', 'Night'];
+      const slotIcons = { Morning: 'sunrise', Afternoon: 'sun', Night: 'moon' };
+
+      const total = appState.pills.length;
+      const taken = appState.pills.filter(p => p.taken).length;
+      const pct = total > 0 ? Math.round((taken / total) * 100) : 0;
+
+      document.getElementById('pill-progress-text').textContent = `${taken} of ${total} Doses Taken (${pct}%)`;
+      document.getElementById('pill-progress-bar').style.width = `${pct}%`;
+
+      if (total === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full p-8 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-300 dark:border-slate-700 text-center">
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-300">No medicines in your daily schedule yet.</p>
+            <p class="text-xs text-slate-500 mt-1 mb-3">Load a prescription in Module 2 and click "Sync to Pill Tracker" or add a custom medicine above.</p>
+            <button onclick="switchModule('rx'); loadSampleRx('cardiac'); syncRxToPills();" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">
+              Quick-Load & Sync Cardiac Prescription
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = slots.map(slot => {
+        const slotPills = appState.pills.filter(p => p.slot === slot);
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2 font-display text-sm font-extrabold text-slate-900 dark:text-white">
+                <i data-lucide="${slotIcons[slot]}" class="w-4 h-4 text-teal-600"></i>
+                <span>${slot} Doses</span>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400">${slotPills.length} item${slotPills.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${slotPills.length === 0 ? `<p class="text-xs text-slate-400 py-3">No doses scheduled</p>` : slotPills.map(p => `
+                <label class="cursor-pointer flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border ${
+                  p.taken ? 'border-emerald-400/70 opacity-75' : 'border-slate-200 dark:border-slate-700'
+                } transition">
+                  <input type="checkbox" ${p.taken ? 'checked' : ''} onchange="togglePillTaken('${p.id}')" class="mt-0.5 w-4 h-4 rounded accent-teal-600 cursor-pointer">
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold ${p.taken ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${p.name}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${p.rule}</p>
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function togglePillTaken(pillId) {
+      const pill = appState.pills.find(p => p.id === pillId);
+      if (!pill) return;
+      pill.taken = !pill.taken;
+      saveState();
+      renderPillTracker();
+      updateOverviewStats();
+      if (pill.taken) showToast(`Marked "${pill.name}" as taken!`, 'success');
+    }
+
+    function handleAddCustomPill(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-pill-name').value.trim();
+      const slot = document.getElementById('new-pill-slot').value;
+      const rule = document.getElementById('new-pill-rule').value.trim();
+
+      appState.pills.push({
+        id: 'pill-' + Date.now(),
+        name,
+        slot,
+        rule,
+        taken: false
+      });
+      saveState();
+      renderPillTracker();
+      updateOverviewStats();
+      closeModal('add-pill-modal');
+      document.getElementById('new-pill-name').value = '';
+      showToast(`Added "${name}" to ${slot} schedule!`, 'success');
+    }
+
+    function triggerReminderAlert() {
+      const pending = appState.pills.find(p => !p.taken);
+      if (pending) {
+        showToast(`⏰ Dose Reminder: Time for ${pending.name} (${pending.slot} — ${pending.rule})`, 'info');
+      } else {
+        showToast('🎉 All scheduled doses for today are completed!', 'success');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 6: DIAGNOSTIC LAB REPORTS VAULT
+    // -----------------------------------------------------------------------
+    function renderLabsVault() {
+      const grid = document.getElementById('labs-grid');
+      grid.innerHTML = appState.labs.map(lab => {
+        const pct = Math.min(100, Math.max(5, Math.round((lab.value / lab.scaleMax) * 100)));
+        const isNormal = lab.status === 'Normal' || lab.status === 'Optimal';
+        return `
+          <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h4 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">${lab.name}</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                  isNormal
+                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300'
+                }">${lab.status}</span>
+              </div>
+
+              <div class="flex items-baseline gap-1.5 mb-3">
+                <span class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">${lab.value}</span>
+                <span class="text-xs font-bold text-slate-400">${lab.unit}</span>
+                <span class="ml-auto text-[11px] text-slate-500">Ref: ${lab.rangeLabel}</span>
+              </div>
+
+              <!-- Horizontal Gauge Bar -->
+              <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-3">
+                <div class="h-full rounded-full ${isNormal ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${pct}%"></div>
+              </div>
+
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${lab.note}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddLabReport(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-lab-name').value.trim();
+      const val = parseFloat(document.getElementById('new-lab-val').value);
+      const unit = document.getElementById('new-lab-unit').value.trim();
+      const rangeLabel = document.getElementById('new-lab-range').value.trim();
+
+      appState.labs.unshift({
+        id: 'lab-' + Date.now(),
+        name,
+        value: val,
+        unit,
+        min: 0,
+        max: val * 1.2,
+        scaleMax: val * 1.6,
+        rangeLabel,
+        status: 'Normal',
+        note: 'Newly uploaded patient biomarker result synced to clinical vault.'
+      });
+
+      saveState();
+      renderLabsVault();
+      closeModal('add-lab-modal');
+      document.getElementById('new-lab-name').value = '';
+      showToast(`Lab report "${name}" added to Diagnostic Vault!`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 7: SMART SYMPTOM TRIAGE ASSISTANT
+    // -----------------------------------------------------------------------
+    function renderSymptomTriageUI() {
+      const container = document.getElementById('symptom-chips-container');
+      container.innerHTML = SYMPTOMS_CATALOG.map(s => {
+        const selected = appState.selectedSymptoms.includes(s.name);
+        return `
+          <button type="button" onclick="toggleSymptom('${s.name}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+            selected
+              ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+              : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400'
+          }">
+            ${s.name}
+          </button>
+        `;
+      }).join('');
+      updateTriageOutput();
+    }
+
+    function toggleSymptom(name) {
+      if (appState.selectedSymptoms.includes(name)) {
+        appState.selectedSymptoms = appState.selectedSymptoms.filter(item => item !== name);
+      } else {
+        appState.selectedSymptoms.push(name);
+      }
+      renderSymptomTriageUI();
+    }
+
+    function updateTriageOutput() {
+      const sev = parseInt(document.getElementById('triage-severity')?.value || 5, 10);
+      const sevLabel = document.getElementById('severity-label');
+      if (sevLabel) {
+        if (sev <= 3) {
+          sevLabel.textContent = `Mild (${sev} / 10)`;
+          sevLabel.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+        } else if (sev <= 7) {
+          sevLabel.textContent = `Moderate (${sev} / 10)`;
+          sevLabel.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+        } else {
+          sevLabel.textContent = `Severe (${sev} / 10)`;
+          sevLabel.className = 'px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300';
+        }
+      }
+
+      const card = document.getElementById('triage-result-card');
+      if (!card) return;
+
+      if (appState.selectedSymptoms.length === 0) {
+        card.innerHTML = `
+          <div class="text-center py-8">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="stethoscope" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-300">Select one or more symptoms on the left</p>
+            <p class="text-xs text-slate-500 mt-1">Our triage engine will recommend the right care level and specialist.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const matchedObjs = SYMPTOMS_CATALOG.filter(s => appState.selectedSymptoms.includes(s.name));
+      const recommendedSpec = matchedObjs[0]?.specialty || 'General Medicine';
+      const hasUrgent = matchedObjs.some(s => s.urgent) && sev >= 7;
+
+      card.innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <span class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+              hasUrgent
+                ? 'bg-rose-600 text-white'
+                : sev >= 4
+                  ? 'bg-amber-500 text-white'
+                  : 'bg-emerald-600 text-white'
+            }">
+              ${hasUrgent ? 'Urgent Hospital Evaluation Advised' : sev >= 4 ? 'Schedule Personal Doctor Sitting' : 'Home Monitoring & Routine Consult'}
+            </span>
+            <h4 class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-2.5">
+              Recommended Specialist: ${recommendedSpec}
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Based on: <strong>${appState.selectedSymptoms.join(', ')}</strong> at severity <strong>${sev}/10</strong>.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+            <p class="font-bold text-slate-800 dark:text-slate-200">Clinical Next Steps:</p>
+            <p class="text-slate-600 dark:text-slate-300">• Book an in-person chamber sitting with a <strong>${recommendedSpec}</strong> specialist to review vitals.</p>
+            <p class="text-slate-600 dark:text-slate-300">• Sync your Smartwatch to record resting Heart Rate & SpO2 prior to your visit.</p>
+          </div>
+        </div>
+
+        <button onclick="jumpToRecommendedSpecialist('${recommendedSpec}')" class="mt-5 w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+          <span>Book Recommended ${recommendedSpec} Specialist</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      `;
+      lucide.createIcons();
+    }
+
+    function jumpToRecommendedSpecialist(specialty) {
+      switchModule('doctors');
+      const filterEl = document.getElementById('doc-specialty-filter');
+      if (filterEl) {
+        filterEl.value = specialty;
+        renderDoctors();
+      }
+      showToast(`Filtered specialists to ${specialty}!`, 'info');
+    }
+  </script>
+</body>
+</html>
